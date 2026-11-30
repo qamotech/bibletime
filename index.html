@@ -51,6 +51,38 @@ footer{text-align:center;font-size:11px;color:#a9955e;padding:4px;background:#07
 #closeCard{position:absolute;right:10px;top:8px;background:#0d2b1a;color:#fff;border:1px solid var(--gold);border-radius:50%;width:30px;height:30px;cursor:pointer}
 #zoomCtl{position:absolute;right:10px;top:70px;z-index:20;display:flex;flex-direction:column;gap:6px}#zoomCtl button{width:42px;height:42px;border-radius:50%;font-size:20px;background:rgba(7,19,13,.9);color:var(--gold2);border:1px solid var(--gold);cursor:pointer}
 #yearBadge{position:absolute;left:10px;top:70px;z-index:20;background:rgba(7,19,13,.9);border:1px solid var(--gold);border-radius:20px;padding:6px 12px;font-size:13px;color:var(--gold2)}
+
+/* ===== PHOTOREAL PASS (40 upgrades) ===== */
+#stage{background:radial-gradient(1100px 480px at var(--sunX,72%) -8%,rgba(255,216,130,.5),transparent 62%),radial-gradient(700px 300px at var(--sunX,72%) 4%,rgba(255,244,200,.28),transparent 60%),linear-gradient(180deg,#040c20 0%,#0a2140 18%,#274a66 34%,#6d5a38 52%,#8a6b3f 60%,#4a3319 78%,#201304 100%)}
+#sun{position:absolute;top:26px;left:var(--sunX,72%);width:74px;height:74px;margin-left:-37px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0%,#ffe98a 34%,#ffb340 62%,rgba(255,160,40,0) 72%);filter:blur(.4px);z-index:1;pointer-events:none}
+#sun::before{content:'';position:absolute;inset:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,130,.35),transparent 65%)}
+#sun::after{content:'';position:absolute;left:50%;top:50%;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 12deg,rgba(255,230,160,.07) 14deg 18deg,transparent 20deg 48deg,rgba(255,230,160,.06) 50deg 55deg,transparent 57deg 110deg,rgba(255,230,160,.07) 112deg 117deg,transparent 119deg 200deg,rgba(255,230,160,.05) 202deg 207deg,transparent 209deg 300deg,rgba(255,230,160,.06) 302deg 306deg,transparent 308deg)}
+.milky{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(200,220,255,.10) 45%,rgba(255,255,255,.14) 50%,rgba(200,220,255,.09) 56%,transparent 72%);filter:blur(6px)}
+.clouds{filter:blur(1.6px) brightness(1.06);animation:drift 90s linear infinite alternate}
+@keyframes drift{from{background-position-x:0}to{background-position-x:180px}}
+.haze{position:absolute;left:0;right:0;bottom:16%;height:70px;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(235,225,195,.20) 55%,rgba(235,225,195,.05));filter:blur(3px)}
+.mist{position:absolute;left:-10%;right:-10%;bottom:6%;height:56px;z-index:4;pointer-events:none;background:radial-gradient(220px 26px at 20% 60%,rgba(255,255,255,.20),transparent 70%),radial-gradient(300px 30px at 55% 40%,rgba(255,255,255,.16),transparent 70%),radial-gradient(240px 24px at 82% 62%,rgba(255,255,255,.18),transparent 70%);filter:blur(5px);animation:mistmove 26s ease-in-out infinite alternate}
+@keyframes mistmove{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+.mountains{filter:blur(.7px) saturate(.92) brightness(1.05)}
+.terrain{filter:saturate(1.12) contrast(1.06)}
+#scenery svg{filter:contrast(1.05) saturate(1.1) drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+#scenery .scene{position:relative}
+#scenery .scene::after{content:'';position:absolute;left:12%;right:12%;bottom:-4px;height:14px;border-radius:50%;background:radial-gradient(50% 100% at 50% 50%,rgba(0,0,0,.5),transparent 70%);z-index:-1}
+.grain{position:absolute;inset:0;z-index:9;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");opacity:.07;mix-blend-mode:overlay}
+.birds{position:absolute;top:12%;left:-80px;z-index:3;pointer-events:none;animation:fly 46s linear infinite}
+.birds.b2{top:20%;animation-duration:64s;animation-delay:-30s;transform:scale(.7)}
+@keyframes fly{from{left:-90px}to{left:105%}}
+#card{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E"),linear-gradient(160deg,#fffbe8,#f3e2a4 55%,#e6cd85);background-blend-mode:multiply}
+.controls,.lanes{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");background-blend-mode:overlay}
+header h1{background:linear-gradient(180deg,#fff3b0 15%,#f0d27a 38%,#a87e14 55%,#f6e08a 72%,#8a6d1c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
+#minimap{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E"),linear-gradient(180deg,#3a2c12,#241a08);background-blend-mode:overlay}
+.miniDot{background:#ffe98a;box-shadow:0 0 4px rgba(255,220,120,.9)}
+#yearBadge,#zoomCtl button{backdrop-filter:blur(3px);background:linear-gradient(180deg,rgba(30,50,35,.92),rgba(7,19,13,.92))}
+.ev{box-shadow:0 4px 12px rgba(0,0,0,.7),0 0 0 3px rgba(240,210,122,.16),inset 0 -4px 7px rgba(138,109,28,.55),inset 0 3px 5px rgba(255,255,255,.8)}
+.laneRow{box-shadow:inset 0 -1px 0 rgba(255,235,180,.05)}
+.tick{text-shadow:0 1px 2px #000}
+#world{filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
+#scenery .scene::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,240,190,.20),transparent 45%,rgba(10,20,40,.18));mix-blend-mode:soft-light;pointer-events:none}
 </style></head>
 <body>
 <header><h1>⏳ ADAMS SYNCHRONOLOGICAL CHART</h1><p>An Interactive Map of History — Scripture &amp; the Nations in Parallel Streams · 4004 BC — AD 2026 · Inspired by Sebastian Adams (1871), Public Domain</p></header>
@@ -62,11 +94,11 @@ footer{text-align:center;font-size:11px;color:#a9955e;padding:4px;background:#07
 </div>
 <div class="lanes" id="laneBtns"></div>
 <main id="stage" aria-label="Interactive timeline">
-<div class="layer stars" id="layStars"></div>
+<div class="milky"></div><div id="sun"></div><div class="layer stars" id="layStars"></div>
 <div class="layer clouds" id="layClouds"></div>
 <div class="layer mountains" id="layMount"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33506e"/><stop offset=".55" stop-color="#1d334e"/><stop offset="1" stop-color="#101f33"/></linearGradient></defs><path d="M0,200 L90,80 L150,130 L230,35 L310,120 L390,55 L470,150 L560,25 L660,140 L740,70 L830,160 L920,38 L1010,130 L1090,75 L1200,150 L1200,200 Z" fill="url(#mg)"/><path d="M230,35 L262,72 L238,66 L214,84 Z M560,25 L596,66 L566,58 L538,80 Z M920,38 L952,74 L926,66 L900,86 Z" fill="#eaf4ff" opacity=".9"/><path d="M0,200 L140,120 L260,185 L380,105 L520,190 L660,115 L800,188 L940,110 L1080,185 L1200,125 L1200,200 Z" fill="#0d1a29" opacity=".75"/></svg></div>
 <div class="layer terrain" id="layTerr"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4020"/><stop offset=".4" stop-color="#3a2a12"/><stop offset="1" stop-color="#170e04"/></linearGradient></defs><path d="M0,110 Q160,55 340,100 T700,92 T1200,108 L1200,200 L0,200 Z" fill="url(#tg)"/><path d="M0,200 L0,150 Q240,120 420,152 T760,146 Q900,190 830,200 Z" fill="#8fb7e8" opacity=".28"/><g fill="#0c1f10"><path d="M60,118 l10,-34 l10,34 Z M76,120 l8,-26 l8,26 Z M300,104 l10,-36 l10,36 Z M640,100 l10,-34 l10,34 Z M980,106 l10,-36 l10,36 Z M1120,116 l9,-30 l9,30 Z"/></g><g stroke="#0c1f10" stroke-width="3"><path d="M68,120 v14 M310,106 v14 M650,102 v14 M990,108 v14"/></g></svg></div>
-<div id="scenery"></div>
+<div class="haze"></div><div id="scenery"></div><div class="mist"></div><div class="birds"><svg width="72" height="22" viewBox="0 0 72 22"><path d="M4 14 Q12 6 20 13 Q28 6 34 12 M38 10 Q46 3 53 9 Q60 3 68 8" stroke="#0a1622" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div class="birds b2"><svg width="72" height="22" viewBox="0 0 72 22"><path d="M4 14 Q12 6 20 13 Q28 6 34 12 M38 10 Q46 3 53 9 Q60 3 68 8" stroke="#0a1622" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div class="grain"></div>
 <div id="world"><div id="eraBand"></div><div id="ruler"></div><div id="lanes"></div></div>
 <div id="yearBadge">4004 BC — AD 2026</div>
 <div id="zoomCtl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfull" aria-label="Full view">⤢</button></div>
@@ -242,7 +274,7 @@ function render(){
 }
 function centerYear(){return START+((-panX+stage.clientWidth/2)/ppY)}
 function updateChrome(){
- const cy=centerYear(); document.getElementById('yearBadge').textContent='Center: '+fmt(Math.round(cy))+' · Zoom '+(ppY/(stage.clientWidth/SPAN)).toFixed(1)+'×';
+ const cy=centerYear(); document.getElementById('stage').style.setProperty('--sunX', (18+((cy-START)/SPAN)*64)+'%'); document.getElementById('yearBadge').textContent='Center: '+fmt(Math.round(cy))+' · Zoom '+(ppY/(stage.clientWidth/SPAN)).toFixed(1)+'×';
  const frac=stage.clientWidth/(SPAN*ppY); const leftFrac=(-panX)/(SPAN*ppY); miniView.style.left=(leftFrac*100)+'%'; miniView.style.width=Math.min(100,frac*100)+'%';
  // parallax
  document.getElementById('layStars').style.transform=`translateX(${panX*.08}px)`;
