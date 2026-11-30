@@ -34,7 +34,7 @@ header p{margin:3px 0 0;font-size:clamp(11px,1.6vw,14px);color:#d8c98f;font-styl
 .era{position:absolute;top:0;height:34px;border-right:1px solid rgba(60,40,0,.55);box-shadow:inset 0 -8px 12px rgba(120,72,0,.35),inset 0 6px 8px rgba(255,255,255,.35);color:#2a1c00;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:0 4px;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 #ruler{position:absolute;top:34px;left:0;height:26px;background:rgba(0,0,0,.55);border-bottom:1px solid var(--gold)}
 .tick{position:absolute;top:0;font-size:10px;color:#ffe9a0;border-left:1px solid #c9a227;padding:3px 0 0 3px;white-space:nowrap}
-.laneRow{position:absolute;left:0;height:52px;border-bottom:1px dashed rgba(240,210,122,.25)}
+.laneRow{position:absolute;left:0;border-bottom:1px dashed rgba(240,210,122,.25)}
 .laneLabel{position:sticky;left:0;display:inline-block;z-index:6;color:#fff;font-size:11px;font-weight:bold;letter-spacing:.03em;padding:4px 9px;border-radius:0 0 10px 0;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);max-width:160px;box-shadow:3px 3px 10px rgba(0,0,0,.5);text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .life{position:absolute;height:15px;border-radius:8px;background:linear-gradient(90deg,#ffe98a,#d4a017 60%,#9a7208);border:1px solid #fff3c4;box-shadow:0 2px 7px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7);color:#231a00;font-size:10px;font-weight:bold;padding:1px 6px;white-space:nowrap;overflow:hidden;cursor:pointer;top:20px}
 .ev{position:absolute;top:22px;width:27px;height:27px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffef5,#f3df9a 55%,#c9a227);border:2px solid #8a6d1c;color:#231a00;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:7;box-shadow:0 3px 10px rgba(0,0,0,.65),0 0 0 3px rgba(240,210,122,.18),inset 0 -3px 6px rgba(138,109,28,.5);transition:transform .15s ease,box-shadow .15s ease}
@@ -83,13 +83,33 @@ header h1{background:linear-gradient(180deg,#fff3b0 15%,#f0d27a 38%,#a87e14 55%,
 .tick{text-shadow:0 1px 2px #000}
 #world{filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
 #scenery .scene::before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,240,190,.20),transparent 45%,rgba(10,20,40,.18));mix-blend-mode:soft-light;pointer-events:none}
+
+/* ===== SPREAD + LANDSCAPE PASS ===== */
+.ev .evtLbl{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:bold;color:#ffeec0;background:rgba(5,18,10,.82);border:1px solid rgba(201,162,39,.65);padding:2px 7px;border-radius:9px;pointer-events:none;text-shadow:0 1px 2px #000}
+#rotateOverlay{position:fixed;inset:0;z-index:99;background:rgba(4,12,7,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#rotateOverlay .phone{font-size:64px;animation:rot 2.2s ease-in-out infinite}
+@keyframes rot{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+#rotateOverlay h2{font-family:Cinzel,Georgia,serif;color:var(--gold2);margin:0}
+#rotateOverlay button{background:var(--gold);color:#102015;border:none;border-radius:20px;padding:10px 20px;font-family:inherit;font-weight:bold;cursor:pointer}
+@media (orientation:portrait) and (max-width:820px){#rotateOverlay{display:flex}}
+#scrollHint{position:absolute;right:14px;bottom:14px;z-index:21;background:rgba(7,19,13,.9);border:1px solid var(--gold);color:var(--gold2);border-radius:20px;padding:7px 14px;font-size:13px;pointer-events:none;animation:hint 1.6s ease-in-out infinite}
+@keyframes hint{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+#progWrap{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,.55);z-index:21}
+#progFill{height:100%;background:linear-gradient(90deg,#8a6d1c,#f0d27a);width:0%}
+#eraMark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:1;pointer-events:none;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:clamp(28px,7vw,84px);letter-spacing:.08em;color:rgba(255,240,190,.10);text-shadow:0 2px 20px rgba(0,0,0,.2);white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){
+ header{padding:4px 10px 3px} header h1{font-size:19px} header p{display:none}
+ .controls{padding:4px} .lanes{padding:3px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+ #stage{height:calc(100dvh - 128px)}
+ footer{display:none}
+}
 </style></head>
 <body>
 <header><h1>⏳ ADAMS SYNCHRONOLOGICAL CHART</h1><p>An Interactive Map of History — Scripture &amp; the Nations in Parallel Streams · 4004 BC — AD 2026 · Inspired by Sebastian Adams (1871), Public Domain</p></header>
 <div class="controls">
 <select id="eraJump" aria-label="Jump to era"><option value="">✦ Jump to Era…</option></select>
 <input id="search" type="search" placeholder="🔎 Search events…" aria-label="Search events">
-<button id="fullBtn">🌍 Full View</button><button id="lifeBtn" class="on">👥 Lifespans</button>
+<button id="fullBtn">🌍 See All</button><button id="landBtn">📱↔️ Landscape</button><button id="startBtn">⏮️ Creation</button><button id="lifeBtn" class="on">👥 Lifespans</button>
 <span id="count" style="align-self:center;font-size:12px;color:#d8c98f"></span>
 </div>
 <div class="lanes" id="laneBtns"></div>
@@ -100,9 +120,10 @@ header h1{background:linear-gradient(180deg,#fff3b0 15%,#f0d27a 38%,#a87e14 55%,
 <div class="layer terrain" id="layTerr"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4020"/><stop offset=".4" stop-color="#3a2a12"/><stop offset="1" stop-color="#170e04"/></linearGradient></defs><path d="M0,110 Q160,55 340,100 T700,92 T1200,108 L1200,200 L0,200 Z" fill="url(#tg)"/><path d="M0,200 L0,150 Q240,120 420,152 T760,146 Q900,190 830,200 Z" fill="#8fb7e8" opacity=".28"/><g fill="#0c1f10"><path d="M60,118 l10,-34 l10,34 Z M76,120 l8,-26 l8,26 Z M300,104 l10,-36 l10,36 Z M640,100 l10,-34 l10,34 Z M980,106 l10,-36 l10,36 Z M1120,116 l9,-30 l9,30 Z"/></g><g stroke="#0c1f10" stroke-width="3"><path d="M68,120 v14 M310,106 v14 M650,102 v14 M990,108 v14"/></g></svg></div>
 <div class="haze"></div><div id="scenery"></div><div class="mist"></div><div class="birds"><svg width="72" height="22" viewBox="0 0 72 22"><path d="M4 14 Q12 6 20 13 Q28 6 34 12 M38 10 Q46 3 53 9 Q60 3 68 8" stroke="#0a1622" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div class="birds b2"><svg width="72" height="22" viewBox="0 0 72 22"><path d="M4 14 Q12 6 20 13 Q28 6 34 12 M38 10 Q46 3 53 9 Q60 3 68 8" stroke="#0a1622" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div class="grain"></div>
 <div id="world"><div id="eraBand"></div><div id="ruler"></div><div id="lanes"></div></div>
-<div id="yearBadge">4004 BC — AD 2026</div>
+<div id="eraMark"></div><div id="yearBadge">4004 BC — AD 2026</div><div id="scrollHint">Scroll right through history ➡️</div><div id="progWrap"><div id="progFill"></div></div>
 <div id="zoomCtl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfull" aria-label="Full view">⤢</button></div>
 </main>
+<div id="rotateOverlay"><div class="phone">📱</div><h2>Rotate to Landscape</h2><p style="color:#d8c98f;max-width:340px">This chart is a wide river of time — it needs landscape to spread out. Turn your phone sideways, or tap below for fullscreen landscape.</p><button id="rotGo">↔️ Fullscreen Landscape</button><button id="rotSkip" style="background:#173d27;color:#f3e9c8;border:1px solid var(--gold)">Continue in portrait</button></div>
 <div id="minimap" title="Overview — click or drag to jump"><div id="miniView"></div></div>
 <footer>Original interactive edition — historical data &amp; Ussher chronology as on Adams' chart · Descriptions are original summaries · Scripture references: KJV · Drag to pan · Scroll / pinch to zoom · Tap a marker for its story</footer>
 <div id="card" role="dialog" aria-live="polite"><button id="closeCard">✕</button><div class="meta" id="cMeta"></div><h2 id="cTitle"></h2><p id="cDesc"></p><p class="ref" id="cRef"></p></div>
@@ -256,25 +277,29 @@ const E=[
 [2001,'church','🌍','Global Church in a Digital Age','The internet carries Scripture and teaching worldwide instantly.',''],
 [2026,'church','⏳','Today — The Stream Continues','The chart runs to the present day. History, on Adams\u2019 view, is still His story — and the stream runs on.','Psalm 90:12']];
 const stage=document.getElementById('stage'),world=document.getElementById('world'),lanesEl=document.getElementById('lanes'),eraEl=document.getElementById('eraBand'),rulerEl=document.getElementById('ruler'),mini=document.getElementById('minimap'),miniView=document.getElementById('miniView');
-let ppY=stage.clientWidth/SPAN, panX=0, showLives=true; const visible=new Set(LANES.map(l=>l.id));
-const laneTop=i=>60+i*52;
+let ppY=1.05, panX=0, showLives=true, laneH=52; const visible=new Set(LANES.map(l=>l.id));
+const laneTop=i=>60+i*laneH;
 LANES.forEach((l,i)=>{let b=document.createElement('button');b.className='laneBtn';b.textContent=l.name;b.style.background=l.color;b.onclick=()=>{visible.has(l.id)?visible.delete(l.id):visible.add(l.id);b.classList.toggle('off');render()};document.getElementById('laneBtns').appendChild(b)});
 ERAS.forEach(e=>{let o=document.createElement('option');o.value=e[0];o.textContent=e[2]+' ('+fmt(e[0])+'–'+fmt(e[1])+')';document.getElementById('eraJump').appendChild(o)});
 function fmt(y){return y<0?Math.abs(y)+' BC':'AD '+y}
 function xOf(y){return (y-START)*ppY}
 function render(){
+ laneH=Math.max(44,(stage.clientHeight-66)/LANES.length);
  const W=SPAN*ppY; world.style.width=W+'px'; world.style.transform=`translateX(${panX}px)`;
  eraEl.innerHTML=''; ERAS.forEach(e=>{let d=document.createElement('div');d.className='era';d.style.left=xOf(e[0])+'px';d.style.width=(xOf(e[1])-xOf(e[0]))+'px';d.style.background=e[3];d.textContent=(xOf(e[1])-xOf(e[0])>70)?e[2]:'';eraEl.appendChild(d)});
  rulerEl.innerHTML=''; let step=ppY>4?10:ppY>1.2?50:ppY>.45?100:ppY>.15?500:1000; for(let y=Math.ceil(START/step)*step;y<=END;y+=step){let t=document.createElement('div');t.className='tick';t.style.left=xOf(y)+'px';t.textContent=fmt(y);rulerEl.appendChild(t)}
- lanesEl.innerHTML=''; LANES.forEach((l,i)=>{if(!visible.has(l.id))return;let r=document.createElement('div');r.className='laneRow';r.style.top=laneTop(i)+'px';r.style.width=W+'px';r.style.background=i%2?'rgba(255,255,255,.045)':'rgba(0,0,0,.14)';r.innerHTML=`<span class="laneLabel" style="background:${l.color}">${l.name}</span>`;lanesEl.appendChild(r);
-  E.filter(e=>e[1]===l.id).forEach(e=>{let d=document.createElement('button');d.className='ev';d.style.left=xOf(e[0])+'px';d.style.top=(laneTop(i)+14)+'px';d.style.borderColor=l.color;d.innerHTML=e[2]+`<span class="tip">${e[3]} · ${fmt(e[0])}</span>`;d.setAttribute('aria-label',e[3]);d.onclick=ev=>{ev.stopPropagation();openCard(e,l)};lanesEl.appendChild(d)})});
- if(showLives&&visible.has('scripture')){LIVES.forEach((lv,idx)=>{let b=document.createElement('div');b.className='life';b.style.left=xOf(lv[1])+'px';b.style.width=Math.max(28,xOf(lv[2])-xOf(lv[1]))+'px';b.style.top=(laneTop(0)+30+(idx%3)*0)+'px';b.style.marginTop=(idx*0)+'px';b.style.transform=`translateY(${ (idx%4)*2 }px)`;b.title=`${lv[0]}: ${fmt(lv[1])} – ${fmt(lv[2])} (${lv[2]-lv[1]} years)`;b.textContent=lv[0]+' · '+(lv[2]-lv[1])+' yrs';b.onclick=()=>openCard([lv[1],'scripture','👥',lv[0]+' — Lifespan',`${lv[0]} lived ${lv[2]-lv[1]} years, from ${fmt(lv[1])} to ${fmt(lv[2])}. Overlapping lifespans like these are the signature visual of Adams\u2019 chart.`,'Genesis 5 (lifespans)'],LANES[0]);lanesEl.appendChild(b)})}
+ lanesEl.innerHTML=''; LANES.forEach((l,i)=>{if(!visible.has(l.id))return;let r=document.createElement('div');r.className='laneRow';r.style.top=laneTop(i)+'px';r.style.height=laneH+'px';r.style.width=W+'px';r.style.background=i%2?'rgba(255,255,255,.045)':'rgba(0,0,0,.14)';r.innerHTML=`<span class="laneLabel" style="background:${l.color}">${l.name}</span>`;lanesEl.appendChild(r);
+  let lastLv=[-1e9,-1e9,-1e9]; E.filter(e=>e[1]===l.id).slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{let lv=lastLv.findIndex(x=>(e[0]-x)*ppY>=36); if(lv<0)lv=2; lastLv[lv]=e[0]; let d=document.createElement('button');d.className='ev';d.style.left=xOf(e[0])+'px';d.style.top=(laneTop(i)+3+lv*((laneH-30)/2))+'px'; if(ppY>=0.85){let nx=E.filter(z=>z[1]===l.id&&z[0]>e[0]).sort((a,b)=>a[0]-b[0])[0]; if(!nx||(nx[0]-e[0])*ppY>118){let s=document.createElement('span');s.className='evtLbl';s.textContent=e[3].length>24?e[3].slice(0,23)+'…':e[3];d.appendChild(s)}}d.style.borderColor=l.color;d.innerHTML=e[2]+`<span class="tip">${e[3]} · ${fmt(e[0])}</span>`;d.setAttribute('aria-label',e[3]);d.onclick=ev=>{ev.stopPropagation();openCard(e,l)};lanesEl.appendChild(d)})});
+ if(showLives&&visible.has('scripture')){LIVES.forEach((lv,idx)=>{let b=document.createElement('div');b.className='life';b.style.left=xOf(lv[1])+'px';b.style.width=Math.max(28,xOf(lv[2])-xOf(lv[1]))+'px';b.style.top=(laneTop(0)+3+(idx%3)*((laneH-20)/3))+'px';b.style.height='13px';b.title=`${lv[0]}: ${fmt(lv[1])} – ${fmt(lv[2])} (${lv[2]-lv[1]} years)`;b.textContent=lv[0]+' · '+(lv[2]-lv[1])+' yrs';b.onclick=()=>openCard([lv[1],'scripture','👥',lv[0]+' — Lifespan',`${lv[0]} lived ${lv[2]-lv[1]} years, from ${fmt(lv[1])} to ${fmt(lv[2])}. Overlapping lifespans like these are the signature visual of Adams\u2019 chart.`,'Genesis 5 (lifespans)'],LANES[0]);lanesEl.appendChild(b)})}
  document.getElementById('count').textContent=E.length+' events · '+LIVES.length+' lifespans';
  updateChrome();
 }
 function centerYear(){return START+((-panX+stage.clientWidth/2)/ppY)}
 function updateChrome(){
- const cy=centerYear(); document.getElementById('stage').style.setProperty('--sunX', (18+((cy-START)/SPAN)*64)+'%'); document.getElementById('yearBadge').textContent='Center: '+fmt(Math.round(cy))+' · Zoom '+(ppY/(stage.clientWidth/SPAN)).toFixed(1)+'×';
+ const cy=centerYear(); document.getElementById('stage').style.setProperty('--sunX', (18+((cy-START)/SPAN)*64)+'%');
+ document.getElementById('progFill').style.width=(((cy-START)/SPAN)*100)+'%';
+ let era=ERAS[0]; ERAS.forEach(x=>{if(cy>=x[0])era=x}); document.getElementById('eraMark').textContent=era[2].toUpperCase();
+ document.getElementById('scrollHint').style.display=(-panX>60||ppY<=0.31)?'none':'block'; document.getElementById('yearBadge').textContent='Center: '+fmt(Math.round(cy))+' · Zoom '+(ppY/(stage.clientWidth/SPAN)).toFixed(1)+'×';
  const frac=stage.clientWidth/(SPAN*ppY); const leftFrac=(-panX)/(SPAN*ppY); miniView.style.left=(leftFrac*100)+'%'; miniView.style.width=Math.min(100,frac*100)+'%';
  // parallax
  document.getElementById('layStars').style.transform=`translateX(${panX*.08}px)`;
@@ -299,7 +324,7 @@ const scenes=[[-4004,'garden','Garden & Early World'],[-2300,'huts','Ancient Vil
  document.getElementById('scenery').innerHTML=`<div class="scene">${SC[s[1]]}<div class="lbl">${s[2]} · ${fmt(Math.round(cy))}</div></div>`;
 }
 function clampPan(){const W=SPAN*ppY; panX=Math.min(stage.clientWidth/2,Math.max(stage.clientWidth-W-stage.clientWidth/2,panX))}
-function zoomAt(f,cx){const old=ppY; ppY=Math.min(14,Math.max(stage.clientWidth/SPAN,ppY*f)); const wy=START+((cx-panX)/old); panX=cx-(wy-START)*ppY; clampPan(); render()}
+function zoomAt(f,cx){const old=ppY; ppY=Math.min(16,Math.max(0.30,ppY*f)); const wy=START+((cx-panX)/old); panX=cx-(wy-START)*ppY; clampPan(); render()}
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.18:0.85,e.offsetX)},{passive:false});
 let drag=null, pinch=null;
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,.life,input,select,a'))return;drag={x:e.clientX,pan:panX};stage.setPointerCapture(e.pointerId)});
@@ -320,5 +345,13 @@ E.forEach(e=>{let d=document.createElement('div');d.className='miniDot';d.style.
 function openCard(e,l){document.getElementById('cMeta').textContent=fmt(e[0])+' · '+l.name;document.getElementById('cTitle').textContent=e[2]+' '+e[3];document.getElementById('cDesc').textContent=e[4];document.getElementById('cRef').textContent=e[5]?('📖 '+e[5]+' (KJV)') :'';document.getElementById('card').style.display='block'}
 document.getElementById('closeCard').onclick=()=>document.getElementById('card').style.display='none';
 window.addEventListener('resize',()=>{clampPan();render()});
+let vel=0,lastMove=0; stage.addEventListener('pointermove',e=>{if(drag){vel=e.clientX-lastMove;lastMove=e.clientX}});
+stage.addEventListener('pointerup',()=>{if(Math.abs(vel)>2){let v=vel;const step=()=>{panX+=v;v*=0.94;clampPan();world.style.transform=`translateX(${panX}px)`;updateChrome();if(Math.abs(v)>0.6)requestAnimationFrame(step);else render()};requestAnimationFrame(step)}vel=0});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){panX-=160;clampPan();render()}if(e.key==='ArrowLeft'){panX+=160;clampPan();render()}});
+async function goLandscape(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(err){} document.getElementById('rotateOverlay').style.display='none'; setTimeout(()=>{render()},350)}
+document.getElementById('landBtn').onclick=goLandscape;
+document.getElementById('rotGo').onclick=goLandscape;
+document.getElementById('rotSkip').onclick=()=>document.getElementById('rotateOverlay').style.display='none';
+document.getElementById('startBtn').onclick=()=>{ppY=Math.max(ppY,1.05);panX=0;render()};
 render();
 </script></body></html>
