@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Adams Synchronological Chart — Interactive Timeline of History</title>
+<meta name="description" content="A zoomable, parallax interactive timeline from Creation to today — Scripture and world history in parallel streams, inspired by Sebastian Adams' 1871 Synchronological Chart.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#07130d;color:#f3e9c8;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+:root{--gold:#c9a227;--gold2:#f0d27a;--green:#0d2b1a;--green2:#123a24}
+header{position:relative;z-index:30;background:linear-gradient(180deg,#0a2416,#07130d);border-bottom:3px solid var(--gold);padding:10px 14px 8px;text-align:center}
+header h1{margin:0;font-size:clamp(19px,3.4vw,34px);letter-spacing:.04em;color:var(--gold2);text-shadow:0 2px 10px #000}
+header p{margin:3px 0 0;font-size:clamp(11px,1.6vw,14px);color:#d8c98f;font-style:italic}
+.controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#0a1f13;border-bottom:1px solid #2a4a33;position:relative;z-index:30}
+.controls button,.controls select,.controls input{background:#173d27;color:#f3e9c8;border:1px solid var(--gold);border-radius:20px;padding:7px 12px;font-family:inherit;font-size:13px;cursor:pointer}
+.controls button:hover{background:#1f5236}.controls input{min-width:170px}.controls button.on{background:var(--gold);color:#102015;font-weight:bold}
+.lanes{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:6px;background:#081a10;position:relative;z-index:30}
+.laneBtn{border-radius:14px;padding:4px 10px;font-size:12px;border:1px solid #888;background:#122;color:#fff;cursor:pointer;font-family:inherit}.laneBtn.off{opacity:.35}
+#stage{position:relative;height:calc(100dvh - 205px);min-height:340px;overflow:hidden;cursor:grab;touch-action:none;background:linear-gradient(180deg,#0b1e33 0%,#27405a 28%,#8a6b3f 62%,#3a2a16 100%)}
+#stage:active{cursor:grabbing}
+.layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.stars{opacity:.9;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 80px,#ffe9a0 50%,transparent 51%),radial-gradient(1.5px 1.5px at 220px 40px,#fff 50%,transparent 51%);background-size:260px 140px}
+.mountains{opacity:.55}.mountains svg,.terrain svg{position:absolute;bottom:18%;width:200%;height:46%}
+.terrain{opacity:.8}.terrain svg{bottom:0;height:30%}
+#scenery{position:absolute;left:0;right:0;bottom:19%;height:120px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:3;transition:opacity .4s}
+#scenery .scene{text-align:center;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+#scenery .lbl{font-size:12px;color:#ffeec0;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:10px}
+#world{position:absolute;left:0;top:0;height:100%;z-index:5;will-change:transform}
+#eraBand{position:absolute;top:0;left:0;height:34px}
+.era{position:absolute;top:0;height:34px;border-right:1px solid rgba(255,215,120,.5);color:#08130c;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:0 4px}
+#ruler{position:absolute;top:34px;left:0;height:26px;background:rgba(0,0,0,.55);border-bottom:1px solid var(--gold)}
+.tick{position:absolute;top:0;font-size:10px;color:#ffe9a0;border-left:1px solid #c9a227;padding:3px 0 0 3px;white-space:nowrap}
+.laneRow{position:absolute;left:0;height:52px;border-bottom:1px dashed rgba(240,210,122,.25)}
+.laneLabel{position:sticky;left:0;display:inline-block;z-index:6;background:rgba(5,20,12,.88);color:#fff;font-size:11px;padding:3px 8px;border-radius:0 0 10px 0;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);max-width:150px}
+.life{position:absolute;height:14px;border-radius:7px;background:linear-gradient(90deg,#f0d27a,#b8860b);border:1px solid #fff3c4;color:#231a00;font-size:10px;padding:1px 6px;white-space:nowrap;overflow:hidden;cursor:pointer;top:20px}
+.ev{position:absolute;top:22px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#fff8dc;border:2px solid var(--gold);color:#231a00;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:7;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.ev:hover,.ev:focus{transform:scale(1.35);background:var(--gold2);z-index:9}
+.ev .tip{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:#07130d;border:1px solid var(--gold);color:#f3e9c8;font-size:11px;padding:4px 8px;border-radius:8px;white-space:nowrap;display:none}.ev:hover .tip{display:block}
+#minimap{position:relative;height:42px;background:#041008;border-top:2px solid var(--gold);z-index:30;cursor:pointer}
+#miniView{position:absolute;top:2px;bottom:2px;border:2px solid #fff;border-radius:4px;background:rgba(240,210,122,.25)}
+.miniDot{position:absolute;top:16px;width:3px;height:10px;background:#f0d27a;border-radius:2px}
+footer{text-align:center;font-size:11px;color:#a9955e;padding:4px;background:#07130d;position:relative;z-index:30}
+#card{position:fixed;inset:auto 12px 12px 12px;z-index:50;background:linear-gradient(180deg,#fdf6d8,#ead9a0);color:#241a05;border:3px solid var(--gold);border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.7);display:none;max-height:52dvh;overflow:auto}
+@media(min-width:700px){#card{left:auto;width:430px;bottom:18px;right:18px}}
+#card h2{margin:0 30px 4px 0;font-size:21px;color:#5b4300}#card .meta{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b5510}#card p{line-height:1.5;font-size:15px}#card .ref{font-style:italic;color:#7a2d12;font-weight:bold}
+#closeCard{position:absolute;right:10px;top:8px;background:#0d2b1a;color:#fff;border:1px solid var(--gold);border-radius:50%;width:30px;height:30px;cursor:pointer}
+#zoomCtl{position:absolute;right:10px;top:70px;z-index:20;display:flex;flex-direction:column;gap:6px}#zoomCtl button{width:42px;height:42px;border-radius:50%;font-size:20px;background:rgba(7,19,13,.9);color:var(--gold2);border:1px solid var(--gold);cursor:pointer}
+#yearBadge{position:absolute;left:10px;top:70px;z-index:20;background:rgba(7,19,13,.9);border:1px solid var(--gold);border-radius:20px;padding:6px 12px;font-size:13px;color:var(--gold2)}
+</style></head>
+<body>
+<header><h1>⏳ ADAMS SYNCHRONOLOGICAL CHART</h1><p>An Interactive Map of History — Scripture &amp; the Nations in Parallel Streams · 4004 BC — AD 2026 · Inspired by Sebastian Adams (1871), Public Domain</p></header>
+<div class="controls">
+<select id="eraJump" aria-label="Jump to era"><option value="">✦ Jump to Era…</option></select>
+<input id="search" type="search" placeholder="🔎 Search events…" aria-label="Search events">
+<button id="fullBtn">🌍 Full View</button><button id="lifeBtn" class="on">👥 Lifespans</button>
+<span id="count" style="align-self:center;font-size:12px;color:#d8c98f"></span>
+</div>
+<div class="lanes" id="laneBtns"></div>
+<main id="stage" aria-label="Interactive timeline">
+<div class="layer stars" id="layStars"></div>
+<div class="layer mountains" id="layMount"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0,200 L120,60 L240,170 L360,30 L500,180 L650,50 L800,175 L950,40 L1100,170 L1200,90 L1200,200 Z" fill="#16283d"/></svg></div>
+<div class="layer terrain" id="layTerr"><svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0,120 Q200,60 400,110 T800,100 T1200,120 L1200,200 L0,200 Z" fill="#241806"/></svg></div>
+<div id="scenery"></div>
+<div id="world"><div id="eraBand"></div><div id="ruler"></div><div id="lanes"></div></div>
+<div id="yearBadge">4004 BC — AD 2026</div>
+<div id="zoomCtl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfull" aria-label="Full view">⤢</button></div>
+</main>
+<div id="minimap" title="Overview — click or drag to jump"><div id="miniView"></div></div>
+<footer>Original interactive edition — historical data &amp; Ussher chronology as on Adams' chart · Descriptions are original summaries · Scripture references: KJV · Drag to pan · Scroll / pinch to zoom · Tap a marker for its story</footer>
+<div id="card" role="dialog" aria-live="polite"><button id="closeCard">✕</button><div class="meta" id="cMeta"></div><h2 id="cTitle"></h2><p id="cDesc"></p><p class="ref" id="cRef"></p></div>
+<script>
+const START=-4004, END=2026, SPAN=END-START;
+const LANES=[
+{id:'scripture',name:'📖 Scripture Narrative',color:'#8b1a1a'},
+{id:'israel',name:'✡️ Israel & Judah',color:'#1a4d8b'},
+{id:'egypt',name:'𓂀 Egypt',color:'#b8860b'},
+{id:'meso',name:'🏺 Mesopotamia',color:'#6b3fa0'},
+{id:'persia',name:'🦁 Persia',color:'#0f766e'},
+{id:'greece',name:'🏛️ Greece',color:'#2563eb'},
+{id:'rome',name:'🦅 Rome',color:'#991b1b'},
+{id:'church',name:'⛪ Church & Nations',color:'#166534'}];
+const ERAS=[[-4004,-2348,'Creation → Flood','#e8c96a'],[-2348,-1800,'Patriarchs','#d9b45b'],[-1800,-1446,'Egypt & Bondage','#cfa14e'],[-1446,-1000,'Exodus · Judges','#e8c96a'],[-1000,-931,'United Kingdom','#d9b45b'],[-931,-586,'Divided Kingdom','#cfa14e'],[-586,-400,'Exile & Return','#e8c96a'],[-400,-4,'Intertestamental','#d9b45b'],[-4,30,'Life of Christ','#ffe98a'],[30,476,'Early Church','#e8c96a'],[476,1000,'Fall of Rome · Early Medieval','#cfa14e'],[1000,1517,'Medieval','#d9b45b'],[1517,1800,'Reformation','#e8c96a'],[1800,2026,'Modern','#cfa14e']];
+const LIVES=[['Adam',-4004,-3074],['Seth',-3874,-2962],['Enoch',-3382,-3017],['Methuselah',-3317,-2348],['Noah',-2948,-1998],['Shem',-2446,-1846],['Abraham',-1996,-1821],['Isaac',-1896,-1716],['Jacob',-1836,-1689],['Joseph',-1745,-1635],['Moses',-1571,-1451],['David',-1085,-1015],['Solomon',-1035,-965]];
+// [year, lane, icon, title, desc, ref]
+const E=[
+[-4004,'scripture','✦','Creation','God creates the heavens and the earth, and Adam, the first man. Adams\u2019 chart opens here on Ussher\u2019s chronology.','Genesis 1:1, 27'],
+[-3900,'scripture','👥','Adam Still Alive for Methuselah','A signature Adams insight: the patriarchs\u2019 lifespans overlap so far that Adam was still living when Methuselah was born — firsthand memory could pass down the generations.','Genesis 5'],
+[-2948,'scripture','👶','Birth of Noah','Noah is born to Lamech in the tenth generation from Adam.','Genesis 5:28-29'],
+[-2348,'scripture','🌊','The Flood','In Noah\u2019s 600th year the Flood covers the earth; eight souls are saved in the ark.','Genesis 7:11'],
+[-2242,'scripture','🗼','Tower of Babel','Languages are confused at Babel and the nations scatter — the headwaters of the parallel streams on this chart.','Genesis 11:9'],
+[-2100,'egypt','𓂀','Egypt\u2019s Middle Kingdom','Egypt flourishes under powerful pharaohs while the patriarchal age unfolds in Canaan.',''],
+[-1996,'scripture','⭐','Birth of Abraham','Abram is born; God will call him out of Ur with a covenant promise to bless all nations through his seed.','Genesis 12:1-3'],
+[-1921,'israel','🌈','God\u2019s Covenant with Abraham','God confirms His covenant with Abram, renamed Abraham, promising land and countless descendants.','Genesis 17'],
+[-1896,'scripture','👶','Birth of Isaac','The child of promise is born to Abraham and Sarah in their old age.','Genesis 21:1-3'],
+[-1800,'meso','⚖️','Hammurabi of Babylon','Hammurabi issues his famous law code in Babylon, one of the ancient world\u2019s great legal monuments.',''],
+[-1745,'scripture','🌾','Joseph Sold into Egypt','Joseph, betrayed by his brothers, rises in Egypt to preserve his whole family through famine.','Genesis 37; 41'],
+[-1700,'egypt','🐴','Hyksos Rule Egypt','Foreign Hyksos kings rule northern Egypt — the world Joseph\u2019s family entered.',''],
+[-1571,'scripture','🔥','Birth of Moses','Moses is born under Pharaoh\u2019s death decree and hidden by faith.','Exodus 2; Hebrews 11:23'],
+[-1491,'egypt','👑','Thutmose III, Pharaoh of Egypt','Egypt reaches its greatest extent under Thutmose III, near the era of the Exodus on traditional dating.',''],
+[-1446,'scripture','🐑','The Exodus & Passover','Israel leaves Egypt under Moses after the first Passover; the Law is given at Sinai.','Exodus 12–20'],
+[-1406,'israel','⚔️','Conquest of Canaan Begins','Under Joshua, Israel crosses the Jordan and begins possessing the promised land.','Joshua 1–6'],
+[-1375,'israel','🔄','Era of the Judges','A cycle of apostasy, oppression, repentance and deliverance repeats under judges like Deborah, Gideon and Samson.','Judges 2:16'],
+[-1200,'greece','🏺','Trojan War Era','Greek tradition places the fall of Troy around this time, near the late Judges period.',''],
+[-1100,'egypt','📉','Egyptian Power Wanes','Egypt\u2019s New Kingdom fades as Israel rises toward kingship.',''],
+[-1050,'israel','👑','Saul, First King of Israel','Israel demands a king; Saul is anointed by Samuel.','1 Samuel 10'],
+[-1010,'israel','🎵','David Becomes King','David — shepherd, psalmist and warrior — reigns over all Israel and makes Jerusalem his capital.','2 Samuel 5'],
+[-1000,'greece','🛶','Greek City-States Emerge','Independent Greek poleis begin forming across the Aegean.',''],
+[-970,'israel','🏛️','Solomon Builds the Temple','Solomon builds the First Temple in Jerusalem, the glory of the united kingdom.','1 Kings 6–8'],
+[-931,'israel','💔','Kingdom Divides','After Solomon\u2019s death the kingdom splits: Israel in the north, Judah in the south.','1 Kings 12'],
+[-900,'meso','🦁','Assyrian Empire Rises','Assyria grows into the dominant power of the Near East.',''],
+[-853,'israel','🔥','Elijah on Mount Carmel','Elijah confronts the prophets of Baal; fire falls and Israel turns back to the LORD.','1 Kings 18'],
+[-800,'greece','📜','Homer\u2019s Epics','The Iliad and Odyssey take shape in Greek tradition.',''],
+[-776,'greece','🏃','First Olympic Games','The traditional date of the first Olympiad in Greece.',''],
+[-753,'rome','🐺','Founding of Rome','Roman tradition dates the founding of Rome by Romulus to this year.',''],
+[-740,'israel','📣','Isaiah Prophesies','Isaiah ministers in Judah, foretelling the virgin-born Immanuel and the suffering Servant.','Isaiah 7:14; 53'],
+[-722,'israel','⛓️','Samaria Falls to Assyria','The northern kingdom of Israel is carried into Assyrian captivity.','2 Kings 17'],
+[-612,'meso','🔥','Nineveh Falls','Babylon and Media destroy Nineveh; the Assyrian empire ends, as Nahum foretold.','Nahum 3'],
+[-605,'meso','👑','Nebuchadnezzar & Babylon Ascendant','Nebuchadnezzar defeats Egypt at Carchemish; Daniel is among the first captives taken to Babylon.','Daniel 1'],
+[-597,'israel','⛓️','First Deportation to Babylon','King Jehoiachin and thousands of Judah\u2019s people are taken to Babylon; Ezekiel is among them.','2 Kings 24'],
+[-586,'israel','🔥','Jerusalem & Temple Destroyed','Babylon burns Jerusalem and Solomon\u2019s Temple; Judah goes into exile.','2 Kings 25'],
+[-550,'persia','🦁','Cyrus Founds the Persian Empire','Cyrus the Great builds an empire stretching from India to the Aegean.',''],
+[-539,'persia','📜','Cyrus Decrees the Return','Cyrus conquers Babylon and decrees that the Jews may return and rebuild the Temple, exactly as Isaiah had named him generations earlier.','Ezra 1; Isaiah 44:28'],
+[-538,'israel','🏠','First Return under Zerubbabel','Exiles return to Jerusalem and lay the Temple\u2019s foundation.','Ezra 3'],
+[-516,'israel','🏛️','Second Temple Completed','The rebuilt Temple is dedicated in Jerusalem.','Ezra 6:15'],
+[-486,'persia','👸','Esther in Persia','Esther becomes queen in Susa and saves her people from Haman\u2019s plot.','Esther 7'],
+[-458,'israel','📖','Ezra Returns with the Law','Ezra the scribe leads a return and reads the Law publicly to the people.','Nehemiah 8'],
+[-445,'israel','🧱','Nehemiah Rebuilds the Walls','Nehemiah rebuilds Jerusalem\u2019s walls in 52 days despite fierce opposition.','Nehemiah 6:15'],
+[-431,'greece','⚔️','Peloponnesian War','Athens and Sparta fight for dominance of the Greek world.',''],
+[-399,'greece','🏺','Death of Socrates','Socrates is executed in Athens; Plato and Aristotle carry Greek philosophy forward.',''],
+[-336,'greece','⚔️','Alexander the Great','Alexander takes the Macedonian throne and, in twelve years, conquers the Persian Empire — fulfilling Daniel\u2019s prophecy of Greece.','Daniel 8'],
+[-323,'greece','💔','Alexander Dies; Empire Divides','Alexander dies at Babylon; his generals divide the empire — Ptolemies in Egypt, Seleucids in Syria, with Israel caught between them.','Daniel 11'],
+[-280,'egypt','📚','Septuagint Begun in Alexandria','Jewish scholars begin translating the Hebrew Scriptures into Greek in Ptolemaic Egypt.',''],
+[-200,'rome','🦅','Rome Masters the Mediterranean West','Victory over Carthage in the Punic Wars makes Rome the rising western power.',''],
+[-167,'israel','🕎','Maccabean Revolt','Mattathias and Judas Maccabeus rise against Antiochus IV\u2019s desecration of the Temple; Hanukkah marks its rededication.','Daniel 11:31 (context)'],
+[-146,'greece','🦅','Rome Conquers Greece','Greece falls under Roman rule.',''],
+[-63,'rome','⚔️','Pompey Takes Jerusalem','Roman general Pompey enters Jerusalem and the Holy of Holies; Judea becomes a Roman client.',''],
+[-44,'rome','🗡️','Julius Caesar Assassinated','Caesar is killed on the Ides of March; civil war leads to Augustus.',''],
+[-37,'israel','👑','Herod the Great Rules Judea','Herod, Rome\u2019s client king, later massively rebuilds the Temple — and seeks the newborn Christ.','Matthew 2'],
+[-27,'rome','🦅','Augustus: Roman Empire Begins','Octavian becomes Augustus, first Roman emperor. Under his decree, Christ is born.','Luke 2:1'],
+[-4,'scripture','⭐','Birth of Jesus Christ','Jesus is born in Bethlehem of the virgin Mary, as the prophets foretold.','Matthew 2:1; Luke 2'],
+[26,'scripture','🕊️','Baptism of Jesus','Jesus is baptized by John in the Jordan; His public ministry begins.','Matthew 3:16-17'],
+[30,'scripture','✝️','Crucifixion & Resurrection','Jesus is crucified under Pontius Pilate and rises again the third day — the center of history on Adams\u2019 chart.','Matthew 27–28'],
+[30,'church','🔥','Pentecost: The Church Is Born','The Holy Spirit falls at Pentecost; about 3,000 are baptized in Jerusalem.','Acts 2'],
+[45,'church','⛵','Paul\u2019s Missionary Journeys Begin','Paul and Barnabas carry the gospel across the Roman world.','Acts 13'],
+[64,'rome','🔥','Nero Persecutes Christians','After Rome\u2019s great fire, Nero blames Christians; Peter and Paul are martyred in this era.',''],
+[70,'rome','🔥','Jerusalem & Temple Destroyed by Rome','Titus destroys Jerusalem and the Second Temple, as Jesus foretold — a hinge date on every synchronological chart.','Matthew 24:2'],
+[100,'church','📜','Death of John, Last Apostle','The apostolic age closes; the New Testament canon is complete.',''],
+[313,'church','✝️','Constantine Legalizes Christianity','The Edict of Milan ends persecution; Constantine favors the Church.',''],
+[325,'church','📖','Council of Nicaea','Bishops affirm Christ\u2019s full deity against Arianism and frame the Nicene Creed.',''],
+[367,'church','📚','Athanasius Lists the 27 NT Books','The earliest surviving list matching exactly today\u2019s New Testament canon.',''],
+[410,'rome','🔥','Visigoths Sack Rome','Alaric\u2019s Goths sack Rome, shocking the Mediterranean world.',''],
+[476,'rome','🦅','Fall of the Western Roman Empire','Romulus Augustulus is deposed — the classic date for Rome\u2019s fall in the West.',''],
+[622,'church','🌙','The Hijra: Islam Begins','Muhammad\u2019s flight to Medina marks year 1 of the Islamic calendar; a new power soon reshapes the map.',''],
+[800,'church','👑','Charlemagne Crowned Emperor','Charlemagne is crowned in Rome, reviving a western empire and championing learning.',''],
+[1054,'church','💔','Great Schism','East and West — Orthodox and Roman Catholic — formally divide.',''],
+[1096,'church','⚔️','First Crusade','Western knights march to the Holy Land; Jerusalem falls to them in 1099.',''],
+[1215,'church','📜','Magna Carta','English barons compel King John to accept limits on royal power at Runnymede.',''],
+[1382,'church','📖','Wycliffe\u2019s English Bible','John Wycliffe\u2019s followers translate the Bible into English, sowing Reformation seed.',''],
+[1440,'church','🖨️','Gutenberg\u2019s Printing Press','Movable-type printing in Mainz will soon flood Europe with books — and Bibles.',''],
+[1492,'church','⛵','Columbus Reaches the Americas','A new chapter opens between Europe and the Americas.',''],
+[1517,'church','📌','Luther\u2019s 95 Theses','Martin Luther posts his theses at Wittenberg — the Reformation ignites.',''],
+[1534,'church','👑','English Reformation','Henry VIII breaks with Rome; an English church emerges.',''],
+[1545,'church','⛪','Council of Trent Opens','Rome\u2019s Counter-Reformation council responds to Protestantism.',''],
+[1607,'church','⛵','Jamestown Founded','The first permanent English settlement in America — with a church at its center.',''],
+[1611,'church','📖','King James Bible Published','The Authorized Version appears in London and shapes English faith and language for centuries.','KJV — 1611'],
+[1620,'church','⛵','Mayflower & Plymouth','Pilgrims seeking freedom of worship land at Plymouth.',''],
+[1776,'church','🇺🇸','American Independence','The Declaration of Independence is adopted, July 4, 1776.',''],
+[1807,'church','⛓️','Britain Abolishes the Slave Trade','Wilberforce\u2019s long campaign succeeds in Parliament.',''],
+[1844,'church','📡','First Telegraph Message','Samuel Morse sends “What hath God wrought” — Numbers 23:23 — by wire.','Numbers 23:23 (KJV)'],
+[1871,'church','🗺️','Adams Publishes His Chart','Sebastian C. Adams, Presbyterian missionary and teacher, publishes the Synchronological Chart this interactive edition honors.',''],
+[1914,'church','⚔️','World War I Begins','The Great War reshapes nations and empires.',''],
+[1948,'israel','🇮🇱','State of Israel Proclaimed','Israel declares independence in 1948, nearly 1,900 years after AD 70 — a date modern editions of the chart always add.',''],
+[1969,'church','🌕','Man Walks on the Moon','Apollo 11 lands; “one small step for man.”',''],
+[-1850,'egypt','🏺','Old Kingdom Pyramids Legacy','The great pyramids already stood ancient when Abraham entered Egypt — a humbling scale Adams loved to show.','Genesis 12:10'],
+[-1500,'meso','🐎','Hittite Empire Rises','The Hittites of Anatolia become a great power between Egypt and Mesopotamia.',''],
+[-1300,'greece','🏺','Mycenaean Greece Fades','Bronze Age Greek palaces collapse into a dark age.',''],
+[-1208,'egypt','👑','Merneptah Stele Mentions Israel','The earliest known Egyptian mention of Israel: Pharaoh Merneptah boasts of defeating Israel in Canaan.',''],
+[-1004,'israel','🏙️','Jerusalem Made Capital','David captures Jerusalem and brings the Ark to the city.','2 Samuel 6'],
+[-960,'egypt','👑','Shishak of Egypt','Pharaoh Shishak campaigns in Judah in Rehoboam days — the first pharaoh named in the Bible narrative.','1 Kings 14:25'],
+[-880,'meso','⚔️','Omri & Ahab Era','Omri founds Samaria; Ahab and Jezebel oppose Elijah and Elisha.','1 Kings 16'],
+[-750,'greece','🏺','Greek Colonies Spread','Greek colonies spread across the Mediterranean and Black Sea.',''],
+[-700,'meso','🦁','Sennacherib Besieges Jerusalem','Assyria crushes Lachish but Jerusalem is delivered in Hezekiah days.','2 Kings 19'],
+[-668,'meso','📚','Ashurbanipal Library','Assyrias last great king builds the library at Nineveh.',''],
+[-621,'israel','📜','Book of the Law Found','In Josiahs reign the Book of the Law is found in the Temple, sparking revival.','2 Kings 22'],
+[-560,'greece','🔢','Pythagoras & Greek Thought','Greek philosophy and mathematics flower in the Persian era.',''],
+[-490,'persia','⚔️','Battle of Marathon','Athens defeats Persia at Marathon.',''],
+[-480,'greece','⚔️','Thermopylae & Salamis','Persia invades Greece; Greek victory preserves the classical world.',''],
+[-444,'greece','🏛️','Golden Age of Athens','Periclean Athens builds the Parthenon.',''],
+[-332,'egypt','🏙️','Alexander Founds Alexandria','Alexandria becomes a center of learning and home to a large Jewish community.',''],
+[-250,'meso','🏺','Parthian Empire Rises','Parthia rises in the east, later Romes rival.',''],
+[-134,'israel','🕎','Hasmonean Kingdom','The Maccabees descendants rule an independent Jewish kingdom.',''],
+[-100,'rome','⚔️','Marius & Roman Legions','Roman military reforms shape the empire Jesus was born into.',''],
+[-31,'rome','⚓','Battle of Actium','Octavian defeats Antony and Cleopatra; Egypt becomes Roman.',''],
+[6,'rome','📋','Census of Quirinius Era','Roman administration of Judea tightens; a prefect will rule from Caesarea.','Luke 2:2'],
+[33,'church','🌍','Stephen Martyred, Gospel Spreads','Stephen becomes the first Christian martyr; persecution scatters believers who preach everywhere.','Acts 7-8'],
+[49,'church','📜','Jerusalem Council','The apostles affirm Gentile believers are saved by grace through faith.','Acts 15'],
+[95,'church','📖','Revelation Written','John on Patmos receives the Revelation of Jesus Christ.','Revelation 1:9'],
+[155,'church','✝️','Polycarp Martyred','The aged disciple of John is martyred at Smyrna.',''],
+[270,'church','🏜️','Desert Fathers & Monasticism','Christians withdraw to Egyptian deserts seeking holiness.',''],
+[386,'church','📖','Jerome Begins Latin Vulgate','Jeromes translation serves the Western church for a millennium.',''],
+[432,'church','☘️','Patrick to Ireland','Patrick carries the gospel to Ireland.',''],
+[590,'church','⛪','Gregory the Great','Pope Gregory sends missionaries to Anglo-Saxon England.',''],
+[732,'church','⚔️','Battle of Tours','Charles Martel halts Muslim expansion into western Europe.',''],
+[863,'church','📖','Cyril & Methodius to Slavs','Missionaries create Slavonic writing and translate Scripture.',''],
+[988,'church','⛪','Kievan Rus Baptized','Vladimir adopts Christianity for the Rus.',''],
+[1170,'church','🏰','Thomas Becket Martyred','Conflict between church and crown in England.',''],
+[1273,'church','📚','Aquinas Completes Summa','Thomas Aquinas crowns medieval theology.',''],
+[1415,'church','🔥','Jan Hus Martyred','The Bohemian reformer is burned at Constance, a century before Luther.',''],
+[1526,'church','📖','Tyndale New Testament','William Tyndales printed English New Testament reaches England.',''],
+[1549,'church','📖','Book of Common Prayer','English worship is reshaped in the vernacular.',''],
+[1605,'church','🔬','Scientific Revolution Advances','Kepler, Galileo and Bacon change how Europe reads the book of nature.',''],
+[1738,'church','🔥','Wesley Converted','John Wesleys Aldersgate experience fuels the Methodist revival.',''],
+[1793,'church','⛵','William Carey to India','The modern missions movement launches.',''],
+[1854,'church','📣','Spurgeon Begins London Ministry','Charles Spurgeon, the Prince of Preachers, rises in London.',''],
+[1906,'church','🔥','Azusa Street Revival','Los Angeles revival helps spark global Pentecostalism.',''],
+[1947,'israel','📜','Dead Sea Scrolls Found','Ancient biblical manuscripts are discovered at Qumran, confirming the Scriptures careful transmission.',''],
+[1967,'israel','🇮🇱','Jerusalem Reunified','In the Six-Day War Jerusalem comes under Israeli control.',''],
+[2001,'church','🌍','Global Church in a Digital Age','The internet carries Scripture and teaching worldwide instantly.',''],
+[2026,'church','⏳','Today — The Stream Continues','The chart runs to the present day. History, on Adams\u2019 view, is still His story — and the stream runs on.','Psalm 90:12']];
+const stage=document.getElementById('stage'),world=document.getElementById('world'),lanesEl=document.getElementById('lanes'),eraEl=document.getElementById('eraBand'),rulerEl=document.getElementById('ruler'),mini=document.getElementById('minimap'),miniView=document.getElementById('miniView');
+let ppY=stage.clientWidth/SPAN, panX=0, showLives=true; const visible=new Set(LANES.map(l=>l.id));
+const laneTop=i=>60+i*52;
+LANES.forEach((l,i)=>{let b=document.createElement('button');b.className='laneBtn';b.textContent=l.name;b.style.background=l.color;b.onclick=()=>{visible.has(l.id)?visible.delete(l.id):visible.add(l.id);b.classList.toggle('off');render()};document.getElementById('laneBtns').appendChild(b)});
+ERAS.forEach(e=>{let o=document.createElement('option');o.value=e[0];o.textContent=e[2]+' ('+fmt(e[0])+'–'+fmt(e[1])+')';document.getElementById('eraJump').appendChild(o)});
+function fmt(y){return y<0?Math.abs(y)+' BC':'AD '+y}
+function xOf(y){return (y-START)*ppY}
+function render(){
+ const W=SPAN*ppY; world.style.width=W+'px'; world.style.transform=`translateX(${panX}px)`;
+ eraEl.innerHTML=''; ERAS.forEach(e=>{let d=document.createElement('div');d.className='era';d.style.left=xOf(e[0])+'px';d.style.width=(xOf(e[1])-xOf(e[0]))+'px';d.style.background=e[3];d.textContent=(xOf(e[1])-xOf(e[0])>70)?e[2]:'';eraEl.appendChild(d)});
+ rulerEl.innerHTML=''; let step=ppY>4?10:ppY>1.2?50:ppY>.45?100:ppY>.15?500:1000; for(let y=Math.ceil(START/step)*step;y<=END;y+=step){let t=document.createElement('div');t.className='tick';t.style.left=xOf(y)+'px';t.textContent=fmt(y);rulerEl.appendChild(t)}
+ lanesEl.innerHTML=''; LANES.forEach((l,i)=>{if(!visible.has(l.id))return;let r=document.createElement('div');r.className='laneRow';r.style.top=laneTop(i)+'px';r.style.width=W+'px';r.style.background=i%2?'rgba(255,255,255,.045)':'rgba(0,0,0,.14)';r.innerHTML=`<span class="laneLabel" style="background:${l.color}">${l.name}</span>`;lanesEl.appendChild(r);
+  E.filter(e=>e[1]===l.id).forEach(e=>{let d=document.createElement('button');d.className='ev';d.style.left=xOf(e[0])+'px';d.style.top=(laneTop(i)+14)+'px';d.style.borderColor=l.color;d.innerHTML=e[2]+`<span class="tip">${e[3]} · ${fmt(e[0])}</span>`;d.setAttribute('aria-label',e[3]);d.onclick=ev=>{ev.stopPropagation();openCard(e,l)};lanesEl.appendChild(d)})});
+ if(showLives&&visible.has('scripture')){LIVES.forEach((lv,idx)=>{let b=document.createElement('div');b.className='life';b.style.left=xOf(lv[1])+'px';b.style.width=Math.max(28,xOf(lv[2])-xOf(lv[1]))+'px';b.style.top=(laneTop(0)+30+(idx%3)*0)+'px';b.style.marginTop=(idx*0)+'px';b.style.transform=`translateY(${ (idx%4)*2 }px)`;b.title=`${lv[0]}: ${fmt(lv[1])} – ${fmt(lv[2])} (${lv[2]-lv[1]} years)`;b.textContent=lv[0]+' · '+(lv[2]-lv[1])+' yrs';b.onclick=()=>openCard([lv[1],'scripture','👥',lv[0]+' — Lifespan',`${lv[0]} lived ${lv[2]-lv[1]} years, from ${fmt(lv[1])} to ${fmt(lv[2])}. Overlapping lifespans like these are the signature visual of Adams\u2019 chart.`,'Genesis 5 (lifespans)'],LANES[0]);lanesEl.appendChild(b)})}
+ document.getElementById('count').textContent=E.length+' events · '+LIVES.length+' lifespans';
+ updateChrome();
+}
+function centerYear(){return START+((-panX+stage.clientWidth/2)/ppY)}
+function updateChrome(){
+ const cy=centerYear(); document.getElementById('yearBadge').textContent='Center: '+fmt(Math.round(cy))+' · Zoom '+(ppY/(stage.clientWidth/SPAN)).toFixed(1)+'×';
+ const frac=stage.clientWidth/(SPAN*ppY); const leftFrac=(-panX)/(SPAN*ppY); miniView.style.left=(leftFrac*100)+'%'; miniView.style.width=Math.min(100,frac*100)+'%';
+ // parallax
+ document.getElementById('layStars').style.transform=`translateX(${panX*.08}px)`;
+ document.getElementById('layMount').style.transform=`translateX(${panX*.22}px)`;
+ document.getElementById('layTerr').style.transform=`translateX(${panX*.45}px)`;
+ const scenes=[[-4004,'🌳','Garden & Early World'],[-2300,'🛖','Ancient Villages'],[-1500,'🔺','Pyramids of Egypt'],[-1200,'🏺','Ziggurats & Ancient Cities'],[-950,'🏛️','Solomon\u2019s Temple'],[-500,'🦁','Persian Gates'],[-300,'🏛️','Greek Columns'],[100,'🏟️','Roman Arches'],[600,'🏰','Medieval Castles'],[1200,'⛪','Cathedrals'],[1600,'⛪','Reformation Churches'],[1850,'🏙️','Modern Skyline'],[2000,'🌆','Today\u2019s Cities']];
+ let s=scenes[0]; scenes.forEach(sc=>{if(cy>=sc[0])s=sc});
+ document.getElementById('scenery').innerHTML=`<div class="scene"><div style="font-size:64px">${s[1]}</div><div class="lbl">${s[2]} · ${fmt(Math.round(cy))}</div></div>`;
+}
+function clampPan(){const W=SPAN*ppY; panX=Math.min(0,Math.max(stage.clientWidth-W,panX))}
+function zoomAt(f,cx){const old=ppY; ppY=Math.min(14,Math.max(stage.clientWidth/SPAN,ppY*f)); const wy=START+((cx-panX)/old); panX=cx-(wy-START)*ppY; clampPan(); render()}
+stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.18:0.85,e.offsetX)},{passive:false});
+let drag=null, pinch=null;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,pan:panX};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(drag){panX=drag.pan+(e.clientX-drag.x);clampPan();world.style.transform=`translateX(${panX}px)`;updateChrome()}});
+stage.addEventListener('pointerup',()=>{drag=null;render()});
+stage.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)zoomAt(d/pinch.d, (e.touches[0].clientX+e.touches[1].clientX)/2-stage.getBoundingClientRect().left);pinch={d}}},{passive:false});
+stage.addEventListener('touchend',()=>pinch=null);
+document.getElementById('zin').onclick=()=>zoomAt(1.5,stage.clientWidth/2);
+document.getElementById('zout').onclick=()=>zoomAt(0.66,stage.clientWidth/2);
+function full(){ppY=stage.clientWidth/SPAN;panX=0;render()}
+document.getElementById('zfull').onclick=full; document.getElementById('fullBtn').onclick=full;
+document.getElementById('lifeBtn').onclick=e=>{showLives=!showLives;e.target.classList.toggle('on',showLives);render()};
+document.getElementById('eraJump').onchange=e=>{if(e.target.value==='')return;let y=+e.target.value;ppY=Math.max(ppY, stage.clientWidth/900);panX=-(xOf(y)-stage.clientWidth/2);clampPan();render()};
+document.getElementById('search').oninput=e=>{let q=e.target.value.trim().toLowerCase();if(!q)return;let f=E.find(x=>x[3].toLowerCase().includes(q));if(f){ppY=Math.max(ppY,stage.clientWidth/700);panX=-(xOf(f[0])-stage.clientWidth/2);clampPan();render();openCard(f,LANES.find(l=>l.id===f[1]))}};
+function goMini(clientX){let r=mini.getBoundingClientRect();let f=(clientX-r.left)/r.width;panX=-(f*SPAN*ppY-stage.clientWidth/2);clampPan();render()}
+mini.addEventListener('pointerdown',e=>goMini(e.clientX));
+E.forEach(e=>{let d=document.createElement('div');d.className='miniDot';d.style.left=((e[0]-START)/SPAN*100)+'%';mini.appendChild(d)});
+function openCard(e,l){document.getElementById('cMeta').textContent=fmt(e[0])+' · '+l.name;document.getElementById('cTitle').textContent=e[2]+' '+e[3];document.getElementById('cDesc').textContent=e[4];document.getElementById('cRef').textContent=e[5]?('📖 '+e[5]+' (KJV)') :'';document.getElementById('card').style.display='block'}
+document.getElementById('closeCard').onclick=()=>document.getElementById('card').style.display='none';
+window.addEventListener('resize',()=>{clampPan();render()});
+render();
+</script></body></html>
