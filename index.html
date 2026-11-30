@@ -249,8 +249,8 @@ function zoomAt(f,cx){const old=ppY; ppY=Math.min(14,Math.max(stage.clientWidth/
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.18:0.85,e.offsetX)},{passive:false});
 let drag=null, pinch=null;
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,.life,input,select,a'))return;drag={x:e.clientX,pan:panX};stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{if(drag){panX=drag.pan+(e.clientX-drag.x);clampPan();world.style.transform=`translateX(${panX}px)`;updateChrome()}});
-stage.addEventListener('pointerup',()=>{drag=null;render()});
+stage.addEventListener('pointermove',e=>{if(drag){if(Math.abs(e.clientX-drag.x)>3)drag.moved=true;panX=drag.pan+(e.clientX-drag.x);clampPan();world.style.transform=`translateX(${panX}px)`;updateChrome()}});
+stage.addEventListener('pointerup',()=>{const m=drag&&drag.moved;drag=null;if(m)render()});
 stage.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)zoomAt(d/pinch.d, (e.touches[0].clientX+e.touches[1].clientX)/2-stage.getBoundingClientRect().left);pinch={d}}},{passive:false});
 stage.addEventListener('touchend',()=>pinch=null);
 document.getElementById('zin').onclick=()=>zoomAt(1.5,stage.clientWidth/2);
