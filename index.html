@@ -298,7 +298,7 @@ const scenes=[[-4004,'garden','Garden & Early World'],[-2300,'huts','Ancient Vil
  let s=scenes[0]; scenes.forEach(sc=>{if(cy>=sc[0])s=sc});
  document.getElementById('scenery').innerHTML=`<div class="scene">${SC[s[1]]}<div class="lbl">${s[2]} · ${fmt(Math.round(cy))}</div></div>`;
 }
-function clampPan(){const W=SPAN*ppY; panX=Math.min(0,Math.max(stage.clientWidth-W,panX))}
+function clampPan(){const W=SPAN*ppY; panX=Math.min(stage.clientWidth/2,Math.max(stage.clientWidth-W-stage.clientWidth/2,panX))}
 function zoomAt(f,cx){const old=ppY; ppY=Math.min(14,Math.max(stage.clientWidth/SPAN,ppY*f)); const wy=START+((cx-panX)/old); panX=cx-(wy-START)*ppY; clampPan(); render()}
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.18:0.85,e.offsetX)},{passive:false});
 let drag=null, pinch=null;
@@ -312,7 +312,7 @@ document.getElementById('zout').onclick=()=>zoomAt(0.66,stage.clientWidth/2);
 function full(){ppY=stage.clientWidth/SPAN;panX=0;render()}
 document.getElementById('zfull').onclick=full; document.getElementById('fullBtn').onclick=full;
 document.getElementById('lifeBtn').onclick=e=>{showLives=!showLives;e.target.classList.toggle('on',showLives);render()};
-document.getElementById('eraJump').onchange=e=>{if(e.target.value==='')return;let y=+e.target.value;ppY=Math.max(ppY, stage.clientWidth/900);panX=-(xOf(y)-stage.clientWidth/2);clampPan();render()};
+document.getElementById('eraJump').onchange=e=>{if(e.target.value==='')return;let era=ERAS.find(x=>x[0]==+e.target.value);let y=era?(era[0]+era[1])/2:+e.target.value;ppY=Math.max(ppY, stage.clientWidth/900);panX=-(xOf(y)-stage.clientWidth/2);clampPan();render()};
 document.getElementById('search').oninput=e=>{let q=e.target.value.trim().toLowerCase();if(!q)return;let f=E.find(x=>x[3].toLowerCase().includes(q));if(f){ppY=Math.max(ppY,stage.clientWidth/700);panX=-(xOf(f[0])-stage.clientWidth/2);clampPan();render();openCard(f,LANES.find(l=>l.id===f[1]))}};
 function goMini(clientX){let r=mini.getBoundingClientRect();let f=(clientX-r.left)/r.width;panX=-(f*SPAN*ppY-stage.clientWidth/2);clampPan();render()}
 mini.addEventListener('pointerdown',e=>goMini(e.clientX));
