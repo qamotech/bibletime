@@ -248,7 +248,7 @@ function clampPan(){const W=SPAN*ppY; panX=Math.min(0,Math.max(stage.clientWidth
 function zoomAt(f,cx){const old=ppY; ppY=Math.min(14,Math.max(stage.clientWidth/SPAN,ppY*f)); const wy=START+((cx-panX)/old); panX=cx-(wy-START)*ppY; clampPan(); render()}
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.18:0.85,e.offsetX)},{passive:false});
 let drag=null, pinch=null;
-stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,pan:panX};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,.life,input,select,a'))return;drag={x:e.clientX,pan:panX};stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(drag){panX=drag.pan+(e.clientX-drag.x);clampPan();world.style.transform=`translateX(${panX}px)`;updateChrome()}});
 stage.addEventListener('pointerup',()=>{drag=null;render()});
 stage.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)zoomAt(d/pinch.d, (e.touches[0].clientX+e.touches[1].clientX)/2-stage.getBoundingClientRect().left);pinch={d}}},{passive:false});
