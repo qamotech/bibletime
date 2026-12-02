@@ -51,6 +51,7 @@ header p{margin:2px 0 0;color:#d8c98f;font-style:italic;font-size:clamp(11px,1.5
 .dotsOnly .evt{width:20px;margin-left:-10px}
 .life{position:absolute;height:21px;border-radius:11px;background:linear-gradient(90deg,#ffe98a,#d4a017 60%,#9a7208);border:1.5px solid #7a5a10;color:#231a00;font-size:12.5px;font-weight:700;padding:2px 9px;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 2px 6px rgba(60,40,0,.35);text-align:left}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:90;background:linear-gradient(165deg,#fffbe8,#f3e2a4 60%,#e9d18a);border-top:4px double #a8842a;box-shadow:0 -14px 44px rgba(0,0,0,.55);padding:16px 18px calc(14px + env(safe-area-inset-bottom));display:none;max-height:62dvh;overflow:auto;border-radius:18px 18px 0 0}
+@media(max-width:759px){#sheet{max-height:46dvh}}
 @media(min-width:760px){#sheet{left:auto;width:480px;border-left:4px double #a8842a;border-radius:18px 0 0 0}}
 #sheet .meta{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:#6b5510;font-weight:700}
 #sheet h2{margin:3px 44px 6px 0;font-family:Cinzel,serif;font-size:clamp(20px,3vw,27px);color:#5b4300}
@@ -245,21 +246,21 @@ const E=[
 [2026,'church','⏳','Today — The Stream Continues','The chart runs to the present day. History, on Adams\u2019 view, is still His story — and the stream runs on.','Psalm 90:12']];
 const START=-4004, END=2026, SPAN=END-START;
 const scroller=document.getElementById('scroller'), chart=document.getElementById('chart'), lanesEl=document.getElementById('lanes');
-let ppY=2.2, laneH=118, chartH=0, curIdx=-1;
+let ppY=2.2, laneH=140, chartH=0, curIdx=-1; const PAD=120; const chartW=()=>PAD*2+SPAN*ppY;
 const visible=new Set(LANES.map(l=>l.id));
 const lanePanel=document.getElementById('lanePanel');
 LANES.forEach(l=>{let b=document.createElement('button');b.textContent=l.name;b.style.cssText='margin:3px;padding:7px 11px;border-radius:14px;border:1px solid #c9a227;font-family:inherit;font-size:14px;cursor:pointer;color:#fff;background:'+l.color;b.onclick=()=>{visible.has(l.id)?visible.delete(l.id):visible.add(l.id);b.style.opacity=visible.has(l.id)?'1':'0.35';render()};lanePanel.appendChild(b)});
 document.getElementById('laneBtn').onclick=()=>lanePanel.style.display=lanePanel.style.display==='none'?'block':'none';
 ERAS.forEach(e=>{let o=document.createElement('option');o.value=e[0];o.textContent=e[2]+' ('+fmt(e[0])+'–'+fmt(e[1])+')';document.getElementById('eraJump').appendChild(o)});
 function fmt(y){return y<0?Math.abs(y)+' BC':'AD '+y}
-function xOf(y){return (y-START)*ppY}
+function xOf(y){return PAD+(y-START)*ppY}
 function laneTop(i){return 60+i*laneH}
 const ALL=E.map((e,i)=>({e,i})).sort((a,b)=>a.e[0]-b.e[0]);
 function render(){
  const visLanes=LANES.filter(l=>visible.has(l.id));
- laneH=visLanes.length?Math.max(96,(scroller.clientHeight-64)/visLanes.length):118;
+ laneH=visLanes.length?Math.max(140,(scroller.clientHeight-64)/visLanes.length):140;
  chartH=60+visLanes.length*laneH+8;
- const W=SPAN*ppY;
+ const W=chartW();
  chart.style.width=W+'px'; chart.style.height=chartH+'px';
  chart.classList.toggle('dotsOnly',ppY<0.75);
  // gridlines + century shading + eras + ruler
@@ -275,15 +276,21 @@ function render(){
  visLanes.forEach((l,vi)=>{
   let band=document.createElement('div');band.className='lane'+(vi%2?' alt':'');band.style.top=laneTop(vi)+'px';band.style.width=W+'px';band.style.height=laneH+'px';
   band.innerHTML=`<div class="laneAxis" style="top:${laneH/2}px"></div><span class="laneTab" style="background:${l.color}">${l.name}</span>`;lanesEl.appendChild(band);
-  let lastLv=[-1e9,-1e9];
+  let lastLv=[-1e9,-1e9,-1e9,-1e9];
   E.filter(e=>e[1]===l.id).slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{
-   let x=xOf(e[0]); let lv=0;
-   if(ppY>=0.75){lv=lastLv[0]<=x-170?0:(lastLv[1]<=x-170?1:0); lastLv[lv]=x}
-   let b=document.createElement('button');b.className='evt'+(lv?' below':'');b.dataset.year=e[0];b.dataset.title=e[3];
-   let axisY=laneTop(vi)+laneH/2;
+   let x=xOf(e[0]); const LBH=54; let axisY=laneTop(vi)+laneH/2;
+   let b=document.createElement('button');b.className='evt';b.dataset.year=e[0];b.dataset.title=e[3];
    if(ppY<0.75){b.style.left=x+'px';b.style.top=(axisY-9)+'px';b.innerHTML='<span class="dot"></span>'}
-   else if(lv===0){let lblH=52,stemH=Math.max(6,laneH/2-lblH-14);b.style.left=x+'px';b.style.top=(axisY-lblH-stemH-9)+'px';b.innerHTML=`<span class="lbl"><span class="t">${e[3]}</span><span class="d">${fmt(e[0])}</span></span><span class="stem" style="height:${stemH}px"></span><span class="dot"></span>`}
-   else{b.style.left=x+'px';b.style.top=(axisY+9)+'px';b.innerHTML=`<span class="dot"></span><span class="stem" style="height:${Math.max(6,laneH/2-66)}px"></span><span class="lbl"><span class="t">${e[3]}</span><span class="d">${fmt(e[0])}</span></span>`}
+   else{
+    let slot=lastLv.findIndex(v=>x-v>=176); if(slot<0){slot=lastLv.indexOf(Math.min(...lastLv))}
+    lastLv[slot]=x;
+    let top, inner;
+    if(slot===0){top=laneTop(vi)+3; inner=`<span class="lbl"><span class="t">${e[3]}</span><span class="d">${fmt(e[0])}</span></span><span class="stem" style="height:${Math.max(4,axisY-9-(top+LBH))}px"></span><span class="dot"></span>`}
+    else if(slot===1){top=axisY-LBH-20; inner=`<span class="lbl"><span class="t">${e[3]}</span><span class="d">${fmt(e[0])}</span></span><span class="stem" style="height:11px"></span><span class="dot"></span>`}
+    else if(slot===2){top=axisY+10; inner=`<span class="dot"></span><span class="stem" style="height:11px"></span><span class="lbl"><span class="t">${e[3]}</span><span class="d">${fmt(e[0])}</span></span>`}
+    else{let bot=laneTop(vi)+laneH-LBH-3; top=bot; inner=`<span class="dot"></span><span class="stem" style="height:${Math.max(4,bot-(axisY+9))}px"></span><span class="lbl"><span class="t">${e[3]}</span><span class="d">${fmt(e[0])}</span></span>`}
+    b.style.left=x+'px'; b.style.top=top+'px'; b.innerHTML=inner;
+   }
    b.setAttribute('aria-label',e[3]+', '+fmt(e[0]));
    b.onclick=()=>openEvent(e,l,b);
    lanesEl.appendChild(b);
@@ -294,14 +301,14 @@ function render(){
  });
  updateRead(); drawMini();
 }
-function centerYear(){return START+(scroller.scrollLeft+scroller.clientWidth/2)/ppY}
+function centerYear(){return START+(scroller.scrollLeft+scroller.clientWidth/2-PAD)/ppY}
 function updateRead(){
  const cy=Math.round(centerYear());
  document.getElementById('yearRead').textContent='📍 '+fmt(cy)+' · Zoom '+(ppY/2.2).toFixed(1)+'×';
- const W=SPAN*ppY;const mv=document.getElementById('miniView');mv.style.left=(scroller.scrollLeft/W*100)+'%';mv.style.width=Math.min(100,scroller.clientWidth/W*100)+'%';
+ const W=chartW();const mv=document.getElementById('miniView');mv.style.left=(scroller.scrollLeft/W*100)+'%';mv.style.width=Math.min(100,scroller.clientWidth/W*100)+'%';
 }
 function drawMini(){const mw=document.getElementById('miniWrap');mw.querySelectorAll('.miniDot').forEach(d=>d.remove());E.forEach(e=>{let d=document.createElement('div');d.className='miniDot';d.style.left=((e[0]-START)/SPAN*100)+'%';mw.appendChild(d)});updateRead()}
-document.getElementById('miniWrap').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();const f=(e.clientX-r.left)/r.width;scroller.scrollLeft=f*SPAN*ppY-scroller.clientWidth/2});
+document.getElementById('miniWrap').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();const f=(e.clientX-r.left)/r.width;scroller.scrollLeft=f*chartW()-scroller.clientWidth/2});
 scroller.addEventListener('scroll',updateRead,{passive:true});
 function setZoom(f,cxYear){
  const cy=cxYear!==undefined?cxYear:centerYear();
@@ -312,15 +319,18 @@ function setZoom(f,cxYear){
 document.getElementById('zIn').onclick=()=>setZoom(ppY*1.6);
 document.getElementById('zOut').onclick=()=>setZoom(ppY/1.6);
 document.getElementById('zFit').onclick=()=>setZoom(scroller.clientWidth/SPAN*0.98, START+SPAN/2);
-document.getElementById('goStart').onclick=()=>{scroller.scrollTo({left:0,behavior:'smooth'})};
-document.getElementById('goEnd').onclick=()=>{scroller.scrollTo({left:SPAN*ppY,behavior:'smooth'})};
+document.getElementById('goStart').onclick=()=>{ppY=2.2;render();scroller.scrollTo({left:0,behavior:'smooth'})};
+document.getElementById('goEnd').onclick=()=>{if(ppY<1.2){ppY=2.2;render()}scroller.scrollTo({left:chartW(),behavior:'smooth'})};
 document.getElementById('eraJump').onchange=e=>{if(!e.target.value)return;let era=ERAS.find(x=>x[0]==+e.target.value);let mid=(era[0]+era[1])/2;if(ppY<1.2)setZoom(2.2,mid);else{render();scroller.scrollLeft=xOf(mid)-scroller.clientWidth/2}};
-let lastTap=0;
+let dragS=null;
+scroller.addEventListener('pointerdown',e=>{if(e.target.closest('.evt,.life,button,input,select,a,#bandWrap'))return;dragS={x:e.clientX,y:e.clientY,l:scroller.scrollLeft,tp:scroller.scrollTop,moved:false}});
+scroller.addEventListener('pointermove',e=>{if(dragS){let dx=e.clientX-dragS.x,dy=e.clientY-dragS.y;if(Math.abs(dx)+Math.abs(dy)>6)dragS.moved=true;scroller.scrollLeft=dragS.l-dx;scroller.scrollTop=dragS.tp-dy}});
+window.addEventListener('pointerup',()=>{dragS=null});
 scroller.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(ppY*(e.deltaY<0?1.18:0.85))}else if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){scroller.scrollLeft+=e.deltaY}},{passive:false});
 let pinch=null;
 scroller.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)setZoom(ppY*(d/pinch));pinch=d}},{passive:false});
 scroller.addEventListener('touchend',()=>pinch=null);
-scroller.addEventListener('dblclick',e=>{if(!e.target.closest('.evt'))setZoom(ppY*1.8, START+(scroller.scrollLeft+e.offsetX)/ppY)});
+scroller.addEventListener('dblclick',e=>{if(!e.target.closest('.evt'))setZoom(ppY*1.8, START+(scroller.scrollLeft+e.offsetX-PAD)/ppY)});
 function openEvent(e,l,el){
  curIdx=ALL.findIndex(a=>a.e===e);
  document.getElementById('sMeta').textContent=fmt(e[0])+' · '+l.name;
